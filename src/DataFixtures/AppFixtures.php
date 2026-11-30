@@ -77,6 +77,16 @@ final class AppFixtures extends Fixture
         );
         $manager->persist($invite2);
 
+        $invite3 = $this->createUser(
+            name: 'Julien Frizot',
+            email: 'invite3@test.com',
+            description: 'Troisième invitée du site',
+            roles: ['ROLE_USER'],
+            plainPassword: 'password',
+            isRevoked: true,
+        );
+        $manager->persist($invite3);
+
         // 5) Création des 5 albums
         $albums = [];
         for ($i = 1; $i <= 5; ++$i) {
@@ -123,6 +133,17 @@ final class AppFixtures extends Fixture
             $manager->persist($media);
         }
 
+        // 9) 50 médias pour invite3@test.com (151 à 200, aucun album)
+        for ($i = 151; $i <= 200; ++$i) {
+            $media = $this->createMedia(
+                index: $i,
+                user: $invite3,
+                album: null,
+                targetDir: $targetDir,
+                fallbackImage: $fallbackImage,
+            );
+            $manager->persist($media);
+        }
         $manager->flush();
     }
 

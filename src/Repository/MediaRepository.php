@@ -2,7 +2,9 @@
 
 namespace App\Repository;
 
+use App\Entity\Album;
 use App\Entity\Media;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -19,6 +21,36 @@ class MediaRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Media::class);
+    }
+
+    /**
+     * Retourne les médias associés à un utilisateur.
+     *
+     * @return list<Media>
+     */
+    public function findByUser(User $user): array
+    {
+        return $this->createQueryBuilder('m')
+            ->andWhere('m.user = :user')
+            ->setParameter('user', $user)
+            ->orderBy('m.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Retourne les médias associés à un album.
+     *
+     * @return list<Media>
+     */
+    public function findByAlbum(Album $album): array
+    {
+        return $this->createQueryBuilder('m')
+            ->andWhere('m.album = :album')
+            ->setParameter('album', $album)
+            ->orderBy('m.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     //    /**
