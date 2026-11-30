@@ -93,7 +93,11 @@ class HomeController extends AbstractController
         $albums = $this->em->getRepository(Album::class)->findAll();
 
         // Récupère l'album correspondant à l'identifiant fourni, ou null si aucun identifiant n'est fourni
-        $album = $id ? $this->em->getRepository(Album::class)->find($id) : null;
+        $album = $id !== null ? $this->em->getRepository(Album::class)->find($id) : null;
+
+        if ($id !== null && !$album instanceof Album) {
+            throw $this->createNotFoundException('Album introuvable.');
+        }
 
         // Récupère l'utilisateur administrateur qui est le propriétaire du site
         $user = $this->userRepository->findOneAdmin();
