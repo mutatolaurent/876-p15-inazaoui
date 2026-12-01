@@ -25,7 +25,7 @@ class SecurityController extends AbstractController
     }
 
     /**
-     * Roite de déconnexion des utilisateurs.
+     * Route de déconnexion des utilisateurs.
      */
     #[Route('/logout', name: 'admin_logout')]
     public function logout(): never

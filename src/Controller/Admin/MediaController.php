@@ -151,8 +151,16 @@ class MediaController extends AbstractController
         // Récupère le média correspondant à l'identifiant fourni
         $media = $this->em->getRepository(Media::class)->find($id);
 
+        // Vérifie si le média existe
+        if (!$media instanceof Media) {
+            throw $this->createNotFoundException('Média introuvable.');
+        }
+
         // Vérifie la validité du jeton CSRF pour sécuriser l'action de suppression
-        if (!$this->isCsrfTokenValid('delete-media-'.$media->getId(), $request->request->getString('_token'))) {
+        $token = $request->request->get('_token');
+        $csrfToken = \is_string($token) ? $token : '';
+
+        if (!$this->isCsrfTokenValid('delete-media-'.$media->getId(), $csrfToken)) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
 

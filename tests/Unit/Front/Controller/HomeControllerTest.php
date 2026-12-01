@@ -135,19 +135,23 @@ final class HomeControllerTest extends TestCase
     #[DataProvider('invalidGuestFlagsProvider')]
     public function testGuestThrowsNotFoundWhenRevokedOrAdmin(bool $isRevoked, bool $isAdmin): void
     {
+        // Crée un utilisateur fictif avec les drapeaux spécifiés
         $user = $this->createMock(User::class);
         $user->method('isRevoked')->willReturn($isRevoked);
         $user->method('isAdmin')->willReturn($isAdmin);
 
+        // Configure le repository pour retourner cet utilisateur fictif
         $this->userRepository
-            ->expects($this->once())
+            ->expects($this->once())    // S'attend à ce que la méthode find() soit appelée une seule fois
             ->method('find')
-            ->with(5)
-            ->willReturn($user);
+            ->with(5)                   // L'identifiant de l'invité à tester
+            ->willReturn($user);        // Retourne l'utilisateur fictif créé ci-dessus
 
+        // S'attend à ce que la méthode guest() lance une exception NotFoundHttpException
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessage('Invité introuvable.');
 
+        // Appelle la méthode guest() avec l'identifiant de l'invité
         $this->controller->guest(5);
     }
 

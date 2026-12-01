@@ -70,8 +70,16 @@ class AlbumController extends AbstractController
     {
         $media = $this->em->getRepository(Album::class)->find($id);
 
+        // Vérifie si le média existe
+        if (!$media instanceof Album) {
+            throw $this->createNotFoundException('Album introuvable.');
+        }
+
         // Vérifie la validité du jeton CSRF pour sécuriser l'action de suppression
-        if (!$this->isCsrfTokenValid('delete-album-'.$media->getId(), $request->request->getString('_token'))) {
+        $token = $request->request->get('_token');
+        $csrfToken = \is_string($token) ? $token : '';
+
+        if (!$this->isCsrfTokenValid('delete-album-'.$media->getId(), $csrfToken)) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
 
