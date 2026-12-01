@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controller\Admin;
+namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -9,6 +9,9 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 class SecurityController extends AbstractController
 {
+    /**
+     * Route de gestion de la connexion et l'authentification des utilisateurs.
+     */
     #[Route('/login', name: 'admin_login')]
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
@@ -21,6 +24,9 @@ class SecurityController extends AbstractController
         ]);
     }
 
+    /**
+     * Roite de déconnexion des utilisateurs.
+     */
     #[Route('/logout', name: 'admin_logout')]
     public function logout(): never
     {

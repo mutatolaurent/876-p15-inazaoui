@@ -59,7 +59,6 @@ final class SecurityControllerTest extends WebTestCase
     /**
      * Teste les identifiants du compte révoqué et vérifie que la connexion est refusée.
      */
-    // (erreur affichée et accès aux routes /admin toujours bloqué).
     public function testRevokedGuestCannotLoginAndAdminStaysProtected(): void
     {
         $client = static::createClient();

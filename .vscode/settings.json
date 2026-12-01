@@ -1,3 +1,4 @@
 {
-    "php-cs-fixer.executablePath": "${workspaceFolder}\\tools\\php-cs-fixer\\vendor\\bin\\php-cs-fixer.bat"
+    "php-cs-fixer.executablePath": "${workspaceFolder}\\tools\\php-cs-fixer\\vendor\\bin\\php-cs-fixer.bat",
+    "editor.inlineSuggest.enabled": true
 }
