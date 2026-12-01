@@ -73,7 +73,6 @@ final class UserTest extends TestCase
         // Clé interne générée par PHP lors du cast (array) pour une propriété privée de User
         // Reproduit le préfixe "\0Classe\0propriété" utilisé par PHP pour les propriétés privées lors d'un cast (array)
         $passwordKey = "\0".User::class."\0password";
-        var_dump(bin2hex($passwordKey));
 
         // Vérifie que la clé du mot de passe est présente dans le tableau sérialisé
         $this->assertArrayHasKey($passwordKey, $serialized);
@@ -137,5 +136,61 @@ final class UserTest extends TestCase
 
         $this->assertCount(1, $userA->getMedias());
         $this->assertTrue($userB->getMedias()->isEmpty());
+    }
+
+    /**
+     * Teste les getters et setters pour les propriétés name et description.
+     */
+    public function testNameAndDescriptionGettersAndSetters(): void
+    {
+        $user = new User();
+
+        $user->setName('Laurent');
+        $user->setDescription('Photographe invité');
+
+        self::assertSame('Laurent', $user->getName());
+        self::assertSame('Photographe invité', $user->getDescription());
+
+        $user->setName(null);
+        $user->setDescription(null);
+
+        self::assertNull($user->getName());
+        self::assertNull($user->getDescription());
+    }
+
+    /**
+     * Teste les méthodes isRevoked() et setIsRevoked().
+     */
+    public function testIsRevokedAndSetIsRevoked(): void
+    {
+        $user = new User();
+
+        self::assertFalse($user->isRevoked());
+
+        $returned = $user->setIsRevoked(true);
+        self::assertSame($user, $returned);
+        self::assertTrue($user->isRevoked());
+
+        $user->setIsRevoked(false);
+        self::assertFalse($user->isRevoked());
+    }
+
+    /**
+     * Teste les getters et setters pour la propriété password.
+     */
+    public function testPasswordGetterAndSetterAndEraseCredentials(): void
+    {
+        $user = new User();
+        $hash = '$2y$13$nouveauHashDeTest';
+
+        $returned = $user->setPassword($hash);
+        self::assertSame($user, $returned);
+        self::assertSame($hash, $user->getPassword());
+
+        $user->eraseCredentials();
+        self::assertSame($hash, $user->getPassword());
+
+        $user->setPassword(null);
+        self::assertNull($user->getPassword());
     }
 }
