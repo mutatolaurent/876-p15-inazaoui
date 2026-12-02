@@ -65,7 +65,8 @@ class HomeController extends AbstractController
     public function guest(int $id): Response
     {
         // Récupère l'invité correspondant à l'identifiant fourni
-        $guest = $this->em->getRepository(User::class)->find($id);
+        // $guest = $this->em->getRepository(User::class)->find($id);
+        $guest = $this->userRepository->find($id);
 
         // Vérifie si l'invité existe, n'est pas révoqué et n'est pas un administrateur
         if (!$guest instanceof User || $guest->isRevoked() || $guest->isAdmin()) {
@@ -92,7 +93,11 @@ class HomeController extends AbstractController
         $albums = $this->em->getRepository(Album::class)->findAll();
 
         // Récupère l'album correspondant à l'identifiant fourni, ou null si aucun identifiant n'est fourni
-        $album = $id ? $this->em->getRepository(Album::class)->find($id) : null;
+        $album = null !== $id ? $this->em->getRepository(Album::class)->find($id) : null;
+
+        if (null !== $id && !$album instanceof Album) {
+            throw $this->createNotFoundException('Album introuvable.');
+        }
 
         // Récupère l'utilisateur administrateur qui est le propriétaire du site
         $user = $this->userRepository->findOneAdmin();
