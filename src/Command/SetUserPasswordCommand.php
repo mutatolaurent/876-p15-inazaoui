@@ -12,6 +12,14 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
+/**
+ * Commande pour définir le mot de passe d'un utilisateur.
+ *
+ * Pour exécuter cette commande, utilisez la syntaxe suivante :
+ * php bin/console app:user:set-password <email>
+ * ou
+ * symfony console app:user:set-password <email>
+ */
 #[AsCommand(name: 'app:user:set-password', description: 'Définit le mot de passe d\'un utilisateur')]
 class SetUserPasswordCommand extends Command
 {

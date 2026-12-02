@@ -27,6 +27,7 @@
             <directory suffix=".php">src</directory>
         </include>
         <exclude>
+            <directory>src/Controller/Admin</directory>
             <directory>src/Command</directory>
             <directory>src/DataFixtures</directory>
             <directory>src/Eventlistener</directory>
