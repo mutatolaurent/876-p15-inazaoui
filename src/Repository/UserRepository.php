@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Dto\GuestSummary;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -109,6 +110,43 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->getOneOrNullResult();
     }
 
+    /**
+     * Retrouve les résumés des invités (utilisateurs non administrateurs)
+     * avec le nombre de médias associés.
+     *
+     * @param int|null $maxResult      Le nombre maximum de résultats à retourner (optionnel)
+     * @param int      $firstResult    L'index du premier résultat à retourner (par défaut 0)
+     * @param bool     $excludeRevoked Indique si les invités révoqués doivent être exclus (par défaut false)
+     *
+     * @return list<GuestSummary>
+     */
+    public function findGuestSummaries(?int $maxResult = null, int $firstResult = 0, bool $excludeRevoked = false): array
+    {
+        // Crée un QueryBuilder pour retrouver les invités (utilisateurs qui ne sont pas des administrateurs)
+        $qb = $this->createQueryBuilder('u')
+            ->select(\sprintf(
+                'NEW %s(u.id, u.name, COUNT(m.id))',
+                GuestSummary::class
+            ))
+            ->leftJoin('u.medias', 'm')
+            ->andWhere('u.roles IS NULL OR u.roles NOT LIKE :role')
+            ->setParameter('role', '%"ROLE_ADMIN"%')
+            ->groupBy('u.id', 'u.name')
+            ->orderBy('u.id', 'ASC')
+            ->setFirstResult($firstResult);
+
+        if (null !== $maxResult) {
+            $qb->setMaxResults($maxResult);
+        }
+
+        if ($excludeRevoked) {
+            $qb
+                ->andWhere('u.isRevoked = :isRevoked')
+                ->setParameter('isRevoked', false);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
     //    /**
     //     * @return User[] Returns an array of User objects
     //     */

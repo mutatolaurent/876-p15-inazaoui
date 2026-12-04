@@ -176,7 +176,14 @@ final class GuestController extends AbstractController
         }
 
         // Vérifie la validité du jeton CSRF pour sécuriser l'action de révocation
-        if (!$this->isCsrfTokenValid('toggle-revoke-guest-'.$guest->getId(), $request->request->getString('_token'))) {
+        // if (!$this->isCsrfTokenValid('toggle-revoke-guest-'.$guest->getId(), $request->request->getString('_token'))) {
+        //     throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        // }
+
+        $token = $request->request->get('_token');
+        $csrfToken = \is_string($token) ? $token : '';
+
+        if (!$this->isCsrfTokenValid('toggle-revoke-guest-'.$guest->getId(), $csrfToken)) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
 
@@ -223,7 +230,14 @@ final class GuestController extends AbstractController
         }
 
         // Vérifie la validité du jeton CSRF pour sécuriser l'action de suppression
-        if (!$this->isCsrfTokenValid('delete-guest-'.$guest->getId(), $request->request->getString('_token'))) {
+        // if (!$this->isCsrfTokenValid('delete-guest-'.$guest->getId(), $request->request->getString('_token'))) {
+        //     throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        // }
+
+        $token = $request->request->get('_token');
+        $csrfToken = \is_string($token) ? $token : '';
+
+        if (!$this->isCsrfTokenValid('delete-guest-'.$guest->getId(), $csrfToken)) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
 

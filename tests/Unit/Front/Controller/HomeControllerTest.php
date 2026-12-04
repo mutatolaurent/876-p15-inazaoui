@@ -47,7 +47,7 @@ final class HomeControllerTest extends TestCase
         $container = new Container();
         $container->set('twig', $this->twig);
 
-        $this->controller = new HomeController($this->em, $this->userRepository);
+        $this->controller = new HomeController($this->em, $this->userRepository, $this->mediaRepository);
         $this->controller->setContainer($container);
     }
 
