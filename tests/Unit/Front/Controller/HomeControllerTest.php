@@ -5,6 +5,7 @@
 namespace App\Tests\Unit\Front\Controller;
 
 use App\Controller\HomeController;
+use App\Dto\GuestSummary;
 use App\Entity\Album;
 use App\Entity\Media;
 use App\Entity\User;
@@ -90,22 +91,27 @@ final class HomeControllerTest extends TestCase
      */
     public function testGuestsRendersNonRevokedGuests(): void
     {
-        $guests = [$this->createMock(User::class)];
+        // Crée un tableau d'invités fictifs
+        $guests = [new GuestSummary(1, 'Guest', 2)];
 
+        // Configure le repository pour retourner ces invités fictifs
         $this->userRepository
             ->expects($this->once())
-            ->method('findGuests')
+            ->method('findGuestSummaries')
             ->with(null, 0, true)
             ->willReturn($guests);
 
+        // Configure le moteur de rendu Twig pour s'attendre à un rendu avec les invités
         $this->twig
             ->expects($this->once())
             ->method('render')
             ->with('front/guests.html.twig', ['guests' => $guests])
             ->willReturn('<html>guests</html>');
 
+        // Appelle la méthode guests() et vérifie que le contenu de la réponse est celui attendu
         $response = $this->controller->guests();
 
+        // Vérifie que le contenu de la réponse est celui attendu
         $this->assertSame('<html>guests</html>', $response->getContent());
     }
 
@@ -199,15 +205,12 @@ final class HomeControllerTest extends TestCase
     public function testPortfolioWithoutIdLoadsAdminMedias(): void
     {
         $albums = [$this->createMock(Album::class)];
-        $admin = $this->createMock(User::class);
         $medias = [$this->createMock(Media::class)];
 
         $this->albumRepository->expects($this->once())->method('findAll')->willReturn($albums);
-        $this->userRepository->expects($this->once())->method('findOneAdmin')->willReturn($admin);
         $this->mediaRepository
             ->expects($this->once())
-            ->method('findByUser')
-            ->with($admin)
+            ->method('findByAdmin')
             ->willReturn($medias);
         $this->mediaRepository->expects($this->never())->method('findByAlbum');
 
@@ -231,21 +234,28 @@ final class HomeControllerTest extends TestCase
      */
     public function testPortfolioWithAlbumIdLoadsAlbumMedias(): void
     {
-        $albums = [$this->createMock(Album::class)];
+        // Crée un album fictif avec l'identifiant 3
         $album = $this->createMock(Album::class);
-        $admin = $this->createMock(User::class);
+        $album->method('getId')->willReturn(3);
+        $albums = [$album];
+
+        // Crée un média fictif associé à l'album
         $medias = [$this->createMock(Media::class)];
 
+        // Configure le repository pour retourner les albums et les médias
         $this->albumRepository->expects($this->once())->method('findAll')->willReturn($albums);
-        $this->albumRepository->expects($this->once())->method('find')->with(3)->willReturn($album);
-        $this->userRepository->expects($this->once())->method('findOneAdmin')->willReturn($admin);
+
+        // Configure le repository pour retourner l'album spécifique
         $this->mediaRepository
             ->expects($this->once())
             ->method('findByAlbum')
             ->with($album)
             ->willReturn($medias);
+
+        // S'assure que la méthode findByUser() n'est jamais appelée
         $this->mediaRepository->expects($this->never())->method('findByUser');
 
+        // Configure le moteur de rendu Twig pour s'attendre à un rendu avec les albums, l'album spécifique et les médias
         $this->twig
             ->expects($this->once())
             ->method('render')
@@ -256,8 +266,10 @@ final class HomeControllerTest extends TestCase
             ])
             ->willReturn('<html>portfolio-album</html>');
 
+        // Appelle la méthode portfolio() avec l'identifiant de l'album
         $response = $this->controller->portfolio(3);
 
+        // Vérifie que le contenu de la réponse est celui attendu
         $this->assertSame('<html>portfolio-album</html>', $response->getContent());
     }
 }
