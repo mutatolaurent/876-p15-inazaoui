@@ -53,6 +53,23 @@ class MediaRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * Retourne les médias associés à un administrateur.
+     *
+     * @return list<Media>
+     */
+    public function findByAdmin(): array
+    {
+        return $this->createQueryBuilder('m')
+            ->select('m, u')
+            ->innerJoin('m.user', 'u')
+            ->andWhere('u.roles LIKE :role')
+            ->setParameter('role', '%"ROLE_ADMIN"%')
+            ->orderBy('m.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     //    /**
     //     * @return Media[] Returns an array of Media objects
     //     */

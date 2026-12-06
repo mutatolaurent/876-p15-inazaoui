@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Album;
 use App\Entity\Media;
 use App\Entity\User;
+use App\Repository\MediaRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,6 +26,7 @@ class HomeController extends AbstractController
     public function __construct(
         private EntityManagerInterface $em,
         private UserRepository $userRepository,
+        private MediaRepository $mediaRepository,
     ) {
     }
 
@@ -50,7 +52,7 @@ class HomeController extends AbstractController
     {
         // Rendu de la vue avec la liste des invités non révoqués
         return $this->render('front/guests.html.twig', [
-            'guests' => $this->userRepository->findGuests(excludeRevoked: true),
+            'guests' => $this->userRepository->findGuestSummaries(excludeRevoked: true),
         ]);
     }
 
@@ -89,23 +91,28 @@ class HomeController extends AbstractController
     #[Route('/portfolio/{id}', name: 'portfolio')]
     public function portfolio(?int $id = null): Response
     {
-        // Récupère tous les albums disponibles
+        // Récupère tous les albums disponibles pour les filtres et la recherche éventuelle
         $albums = $this->em->getRepository(Album::class)->findAll();
 
-        // Récupère l'album correspondant à l'identifiant fourni, ou null si aucun identifiant n'est fourni
-        $album = null !== $id ? $this->em->getRepository(Album::class)->find($id) : null;
+        // Recherche l'album correspondant à l'identifiant fourni directement dans la liste chargée
+        $album = null;
+        if (null !== $id) {
+            foreach ($albums as $item) {
+                if ($item->getId() === $id) {
+                    $album = $item;
+                    break;
+                }
+            }
 
-        if (null !== $id && !$album instanceof Album) {
-            throw $this->createNotFoundException('Album introuvable.');
+            if (!$album instanceof Album) {
+                throw $this->createNotFoundException('Album introuvable.');
+            }
         }
 
-        // Récupère l'utilisateur administrateur qui est le propriétaire du site
-        $user = $this->userRepository->findOneAdmin();
-
-        // Récupère les médias associés à l'album sélectionné ou à l'utilisateur administrateur
-        $medias = $album
+        // Récupère les médias de l'album sélectionné ou ceux de l'administrateur en une seule requête
+        $medias = $album instanceof Album
             ? $this->em->getRepository(Media::class)->findByAlbum($album)
-            : $this->em->getRepository(Media::class)->findByUser($user);
+            : $this->mediaRepository->findByAdmin();
 
         // Rendu de la vue du portfolio avec les albums, l'album sélectionné et les médias correspondants
         return $this->render('front/portfolio.html.twig', [
