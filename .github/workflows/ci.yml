@@ -1,0 +1,72 @@
+name: CI - Symfony Integration Tests
+
+# This workflow runs integration tests for a Symfony project using PHPUnit and PHPStan.
+on:
+    push:
+        branches:
+            - main
+
+    # This workflow runs on pull requests to the main branch.
+    pull_request:
+        branches:
+            - main
+
+jobs:
+    integration-tests:
+        runs-on: ubuntu-latest
+
+        strategy:
+            fail-fast: true
+            matrix:
+                php-version: ["8.2"]
+
+        env:
+            APP_ENV: test
+            DATABASE_URL: "mysql://root:root@127.0.0.1:3306/projet15v1_test?serverVersion=8.0.44&charset=utf8mb4"
+
+        services:
+            mysql:
+                image: mysql:8.0.44
+                env:
+                    MYSQL_ROOT_PASSWORD: root
+                    MYSQL_DATABASE: projet15v1_test
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -proot"
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=5
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php-version }}
+                  extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, zip
+                  coverage: none
+
+            - name: Install Composer dependencies
+              run: composer install --no-interaction --prefer-dist --no-progress
+
+            - name: Prepare Symfony test environment and database
+              run: |
+                  php bin/console cache:clear --env=test
+                  php bin/console sass:build --env=test
+                  php bin/console doctrine:database:create --if-not-exists --env=test
+                  php bin/console doctrine:migrations:migrate --no-interaction --env=test
+                  php bin/console doctrine:fixtures:load --no-interaction --env=test
+
+            - name: Check code style with PHP CS Fixer
+              run: vendor/bin/php-cs-fixer fix --dry-run --diff --allow-risky=yes
+
+            - name: Warmup dev cache and run PHPStan
+              run: |
+                  php bin/console cache:warmup --env=dev
+                  vendor/bin/phpstan analyse -c phpstan.dist.neon
+
+            - name: Run PHPUnit unit and functional tests
+              run: vendor/bin/phpunit
