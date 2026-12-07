@@ -14,9 +14,21 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Twig\Environment;
 
+/**
+ * Listener d'exception pour gérer les erreurs et afficher des pages d'erreur personnalisées.
+ * Cette classe intercepte les exceptions non gérées et rend des pages d'erreur appropriées en fonction du contexte.
+ */
 #[AsEventListener(event: KernelEvents::EXCEPTION)]
 final readonly class ExceptionListener
 {
+    /**
+     * Constructeur de la classe ExceptionListener.
+     *
+     * @param Environment           $twig         L'environnement Twig pour le rendu des templates
+     * @param LoggerInterface       $logger       Le logger pour enregistrer les erreurs
+     * @param TokenStorageInterface $tokenStorage Le stockage de token pour gérer l'authentification
+     * @param bool                  $debug        Indique si le mode debug est activé
+     */
     public function __construct(
         private Environment $twig,
         private LoggerInterface $logger,
@@ -25,6 +37,12 @@ final readonly class ExceptionListener
     ) {
     }
 
+    /**
+     * Méthode appelée lorsqu'une exception est interceptée.
+     * Détermine le code de statut HTTP, le profil de l' utilisateur,le template à utiliser et rend la page d'erreur appropriée.
+     *
+     * @param ExceptionEvent $event L'événement d'exception contenant les informations sur l'exception
+     */
     public function onKernelException(ExceptionEvent $event): void
     {
         // Si le mode debug est activé, on laisse Symfony gérer l'exception pour afficher la page d'erreur détaillée

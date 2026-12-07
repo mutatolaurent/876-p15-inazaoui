@@ -13,9 +13,18 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * Contrôleur pour la gestion des médias dans l'administration.
+ * Ce contrôleur fournit des actions pour afficher, ajouter et supprimer des médias.
+ */
 #[IsGranted('ROLE_USER')]
 class MediaController extends AbstractController
 {
+    /**
+     * Constructeur du contrôleur MediaController.
+     *
+     * @param EntityManagerInterface $em L'EntityManager pour interagir avec la base de données
+     */
     public function __construct(private EntityManagerInterface $em)
     {
     }
@@ -32,8 +41,10 @@ class MediaController extends AbstractController
      */
     #[Route('/admin/media', name: 'admin_media_index')]
     public function index(
+        // Récupère les paramètres de requête pour la pagination et le filtrage par utilisateur
         #[MapQueryParameter(filter: \FILTER_VALIDATE_INT, flags: \FILTER_NULL_ON_FAILURE)]
         ?int $page = null,
+        // Récupère le paramètre userId pour filtrer les médias par utilisateur, si fourni
         #[MapQueryParameter(filter: \FILTER_VALIDATE_INT, flags: \FILTER_NULL_ON_FAILURE)]
         ?int $userId = null,
     ): Response {
@@ -112,15 +123,19 @@ class MediaController extends AbstractController
     #[Route('/admin/media/add', name: 'admin_media_add')]
     public function add(Request $request): Response
     {
+        // Crée un nouvel objet Media et un formulaire associé
         $media = new Media();
         $form = $this->createForm(MediaType::class, $media, ['is_admin' => $this->isGranted('ROLE_ADMIN')]);
         $form->handleRequest($request);
 
+        // Vérifie si le formulaire a été soumis et est valide
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$this->isGranted('ROLE_ADMIN')) {
                 $user = $this->getUser();
                 $media->setUser($user instanceof User ? $user : null);
             }
+
+            // Génère un nom de fichier unique pour le média et déplace le fichier vers le dossier "uploads"
             $media->setPath('uploads/'.md5(uniqid()).'.'.$media->getFile()->guessExtension());
             $media->getFile()->move('uploads/', $media->getPath());
             $this->em->persist($media);
@@ -129,9 +144,11 @@ class MediaController extends AbstractController
             // Ajoute un message flash pour informer l'utilisateur du résultat de l'action
             $this->addFlash('success', 'Le média a été ajouté avec succès.');
 
+            // Redirige vers la liste des médias après l'ajout
             return $this->redirectToRoute('admin_media_index');
         }
 
+        // Rendu de la vue avec le formulaire d'ajout de média
         return $this->render('admin/media/add.html.twig', ['form' => $form->createView()]);
     }
 
@@ -164,15 +181,17 @@ class MediaController extends AbstractController
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
 
+        // Supprime le média de la base de données
         $this->em->remove($media);
         $this->em->flush();
 
-        // La suppression physique du fichier est gérée par un EventListener qui écoute l'événement postRemove de l'entité Media.
+        // INFO: La suppression physique du fichier est gérée par un EventListener qui écoute l'événement postRemove de l'entité Media.
         // unlink($media->getPath());
 
         // Ajoute un message flash pour informer l'utilisateur du résultat de l'action
         $this->addFlash('success', 'Le média a été supprimé avec succès.');
 
+        // Redirige vers la liste des médias après la suppression
         return $this->redirectToRoute('admin_media_index');
     }
 }

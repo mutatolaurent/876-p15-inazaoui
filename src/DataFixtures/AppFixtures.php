@@ -12,6 +12,10 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
+/**
+ * Classe de fixtures pour initialiser la base de données avec des données de test.
+ * Cette classe crée des utilisateurs, des albums et des médias pour les tests.
+ */
 final class AppFixtures extends Fixture
 {
     public function __construct(
@@ -24,14 +28,17 @@ final class AppFixtures extends Fixture
 
     public function load(ObjectManager $manager): void
     {
-        // 1) Copier toutes les images de /tests/Fixtures/images/ vers /public/uploads/test/
+        // Initialisation des répertoires source et cible pour les images de test
         $sourceDir = $this->projectDir.'/tests/Fixtures/images';
         $targetDir = $this->projectDir.'/public/uploads/test';
 
+        // Supprime le répertoire cible s'il existe, puis le recrée pour s'assurer qu'il est vide
         $this->filesystem->remove($targetDir);
         $this->filesystem->mkdir($targetDir);
 
         $fallbackImage = null;
+
+        // Copie des images de test depuis le répertoire source vers le répertoire cible
         if ($this->filesystem->exists($sourceDir)) {
             $finder = new Finder();
             $finder->files()->in($sourceDir)->sortByName();
@@ -46,7 +53,7 @@ final class AppFixtures extends Fixture
             }
         }
 
-        // 2, 3, 4) Création des utilisateurs
+        // Création des utilisateurs
         $admin = $this->createUser(
             name: 'Paul Martin',
             email: 'admin@test.com',
@@ -87,7 +94,7 @@ final class AppFixtures extends Fixture
         );
         $manager->persist($invite3);
 
-        // 5) Création des 5 albums
+        // Création des 5 albums
         $albums = [];
         for ($i = 1; $i <= 5; ++$i) {
             $album = new Album();
@@ -96,7 +103,7 @@ final class AppFixtures extends Fixture
             $albums[$i] = $album;
         }
 
-        // 6) 50 médias pour admin@test.com (1 à 50, 10 par album : 1..5)
+        // Création de 50 médias pour admin@test.com (1 à 50, 10 par album : 1..5)
         for ($i = 1; $i <= 50; ++$i) {
             $albumIndex = (int) ceil($i / 10); // 1..10 => 1, 11..20 => 2, ..., 41..50 => 5
             $media = $this->createMedia(
@@ -109,7 +116,7 @@ final class AppFixtures extends Fixture
             $manager->persist($media);
         }
 
-        // 7) 50 médias pour invite1@test.com (51 à 100, aucun album)
+        // Création de 50 médias pour invite1@test.com (51 à 100, aucun album)
         for ($i = 51; $i <= 100; ++$i) {
             $media = $this->createMedia(
                 index: $i,
@@ -121,7 +128,7 @@ final class AppFixtures extends Fixture
             $manager->persist($media);
         }
 
-        // 8) 50 médias pour invite2@test.com (101 à 150, aucun album)
+        // Création de 50 médias pour invite2@test.com (101 à 150, aucun album)
         for ($i = 101; $i <= 150; ++$i) {
             $media = $this->createMedia(
                 index: $i,
@@ -133,7 +140,7 @@ final class AppFixtures extends Fixture
             $manager->persist($media);
         }
 
-        // 9) 50 médias pour invite3@test.com (151 à 200, aucun album)
+        // Création de 50 médias pour invite3@test.com (151 à 200, aucun album)
         for ($i = 151; $i <= 200; ++$i) {
             $media = $this->createMedia(
                 index: $i,
@@ -148,7 +155,16 @@ final class AppFixtures extends Fixture
     }
 
     /**
-     * @param list<string> $roles
+     * Crée un utilisateur avec les informations fournies.
+     *
+     * @param string   $name          Le nom de l'utilisateur
+     * @param string   $email         L'adresse e-mail de l'utilisateur
+     * @param string   $description   La description de l'utilisateur
+     * @param string[] $roles         Les rôles attribués à l'utilisateur
+     * @param string   $plainPassword Le mot de passe en clair de l'utilisateur
+     * @param bool     $isRevoked     Indique si l'utilisateur est révoqué ou non
+     *
+     * @return User L'objet utilisateur créé
      */
     private function createUser(
         string $name,
@@ -169,6 +185,17 @@ final class AppFixtures extends Fixture
         return $user;
     }
 
+    /**
+     * Crée un média avec les informations fournies.
+     *
+     * @param int         $index         L'index du média (utilisé pour générer le nom de fichier)
+     * @param User        $user          L'utilisateur associé au média
+     * @param Album|null  $album         L'album associé au média (peut être null)
+     * @param string      $targetDir     Le répertoire cible pour stocker le fichier média
+     * @param string|null $fallbackImage Le chemin vers une image de secours si le fichier n'existe pas
+     *
+     * @return Media L'objet média créé
+     */
     private function createMedia(
         int $index,
         User $user,
@@ -180,6 +207,8 @@ final class AppFixtures extends Fixture
         $relativePath = '/uploads/test/'.$filename;
         $physicalPath = $targetDir.'/'.$filename;
 
+        // Si le fichier n'existe pas et qu'une image de secours est fournie,
+        // copie l'image de secours vers le chemin physique
         if (!$this->filesystem->exists($physicalPath) && null !== $fallbackImage && $this->filesystem->exists($fallbackImage)) {
             $this->filesystem->copy($fallbackImage, $physicalPath, true);
         }

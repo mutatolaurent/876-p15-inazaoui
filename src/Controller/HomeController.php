@@ -13,7 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Contrôleur pour gérer les pages publiques du site.
+ * Contrôleur pour la gestion des pages publiques du site.
+ * Ce contrôleur fournit des actions pour afficher la page d'accueil, la liste des invités, les détails d'un invité,
+ * le portfolio du propriétaire du site et la page "À propos".
  */
 class HomeController extends AbstractController
 {
@@ -67,7 +69,6 @@ class HomeController extends AbstractController
     public function guest(int $id): Response
     {
         // Récupère l'invité correspondant à l'identifiant fourni
-        // $guest = $this->em->getRepository(User::class)->find($id);
         $guest = $this->userRepository->find($id);
 
         // Vérifie si l'invité existe, n'est pas révoqué et n'est pas un administrateur
@@ -104,12 +105,13 @@ class HomeController extends AbstractController
                 }
             }
 
+            // Si l'album n'est pas trouvé, on renvoie une exception 404
             if (!$album instanceof Album) {
                 throw $this->createNotFoundException('Album introuvable.');
             }
         }
 
-        // Récupère les médias de l'album sélectionné ou ceux de l'administrateur en une seule requête
+        // Récupère les médias de l'album sélectionné ou ceux de l'administrateur si aucun album n'est sélectionné
         $medias = $album instanceof Album
             ? $this->em->getRepository(Media::class)->findByAlbum($album)
             : $this->mediaRepository->findByAdmin();

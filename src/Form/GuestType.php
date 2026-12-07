@@ -18,10 +18,19 @@ use Symfony\Component\Validator\Constraints\NotNull;
 use Symfony\Component\Validator\Constraints\Regex;
 
 /**
+ * Classe représentant le formulaire pour l'entité User (invité).
+ * Cette classe est utilisée pour créer et gérer les formulaires liés aux invités.
+ *
  * @extends AbstractType<User>
  */
 class GuestType extends AbstractType
 {
+    /**
+     * Construit le formulaire pour l'entité User (invité).
+     *
+     * @param FormBuilderInterface<User|null> $builder L'objet FormBuilder pour construire le formulaire
+     * @param array<string, mixed>            $options Les options du formulaire
+     */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $passwordConstraints = [
@@ -92,10 +101,18 @@ class GuestType extends AbstractType
         $resolver->setDefaults([
             'data_class' => User::class,        // La classe de données associée au formulaire est User
             'is_edit' => false,             // Indique si le formulaire est utilisé pour l'édition (true) ou l'ajout (false) d'un invité
+            // Les groupes de validation sont déterminés dynamiquement en fonction de l'état du formulaire et du mot de passe saisi
             'validation_groups' => static function (FormInterface $form): array {
+                // Récupère la valeur du champ "password" du formulaire
                 $password = $form->get('password')->getData();
+
+                // Récupère l'option "is_edit" pour déterminer si le formulaire est en mode édition ou ajout
                 $isEdit = $form->getConfig()->getOption('is_edit');
 
+                // Si le formulaire est en mode ajout ou si un mot de passe est saisi en mode édition,
+                // on inclut le groupe de validation "password"
+                // INFO: Ce qui signifie que les contraintes de validation pour le mot de passe seront appliquées
+                // que si le mot de passe est modifié ou si l'on est en mode création d'un nouvel invité.
                 if (!$isEdit || (null !== $password && '' !== $password)) {
                     return ['Default', 'password'];
                 }

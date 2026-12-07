@@ -12,6 +12,10 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 
 /**
+ * Classe de repository pour l'entité User.
+ * Cette classe fournit des méthodes pour interagir avec la base de données pour l'entité User
+ * et implémente l'interface PasswordUpgraderInterface pour la mise à jour des mots de passe.
+ *
  * @extends ServiceEntityRepository<User>
  *
  * @method User|null find($id, $lockMode = null, $lockVersion = null)
@@ -79,6 +83,10 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
 
     /**
      * Crée un QueryBuilder pour retrouver les invités (utilisateurs qui ne sont pas des administrateurs).
+     *
+     * @param bool $excludeRevoked Indique si les invités révoqués doivent être exclus
+     *
+     * @return QueryBuilder Le QueryBuilder pour retrouver les invités
      */
     private function createGuestsQueryBuilder(bool $excludeRevoked = false): QueryBuilder
     {
@@ -98,7 +106,8 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     /**
      * Trouve un utilisateur qui est un administrateur.
      *
-     * */
+     * @return User|null L'utilisateur administrateur trouvé ou null s'il n'existe pas
+     */
     public function findOneAdmin(): ?User
     {
         return $this->createQueryBuilder('u')
@@ -124,6 +133,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     {
         // Crée un QueryBuilder pour retrouver les invités (utilisateurs qui ne sont pas des administrateurs)
         $qb = $this->createQueryBuilder('u')
+
             ->select(\sprintf(
                 'NEW %s(u.id, u.name, COUNT(m.id))',
                 GuestSummary::class
@@ -135,16 +145,19 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->orderBy('u.id', 'ASC')
             ->setFirstResult($firstResult);
 
+        // Si un nombre maximum de résultats est spécifié, on l'applique au QueryBuilder
         if (null !== $maxResult) {
             $qb->setMaxResults($maxResult);
         }
 
+        // Si les invités révoqués doivent être exclus, on ajoute une condition au QueryBuilder
         if ($excludeRevoked) {
             $qb
                 ->andWhere('u.isRevoked = :isRevoked')
                 ->setParameter('isRevoked', false);
         }
 
+        // Exécute la requête et retourne les résultats sous forme de liste de GuestSummary
         return $qb->getQuery()->getResult();
     }
     //    /**

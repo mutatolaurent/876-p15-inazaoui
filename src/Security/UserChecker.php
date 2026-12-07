@@ -10,6 +10,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * Vérifie l'état de l'utilisateur avant et après l'authentification.
+ * Pour déterminer si un utilisateur a été révoqué, et lui refuser l'accès si c'est le cas.
  */
 final class UserChecker implements UserCheckerInterface
 {
@@ -29,6 +30,8 @@ final class UserChecker implements UserCheckerInterface
         }
 
         // Vérifie si l'utilisateur a été révoqué avant l'authentification
+        // Si l'utilisateur est révoqué, une exception est levée avec un message personnalisé
+        // Cette exception est interceptée par le système de sécurité de Symfony et affichée à l'utilisateur
         if ($user->isRevoked()) {
             throw new CustomUserMessageAccountStatusException(self::REVOKED_ACCESS_MESSAGE);
         }

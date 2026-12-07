@@ -5,6 +5,10 @@ namespace App\Entity;
 use App\Repository\AlbumRepository;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Entité représentant un album.
+ * Cette entité est utilisée pour stocker les informations relatives aux albums dans la base de données.
+ */
 #[ORM\Entity(repositoryClass: AlbumRepository::class)]
 class Album
 {
