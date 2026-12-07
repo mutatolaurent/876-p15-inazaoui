@@ -9,6 +9,10 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Classe de test fonctionnel pour le contrôleur MediaController.
+ * Cette classe teste les fonctionnalités liées à la gestion des médias dans l'interface d'administration.
+ */
 final class MediaControllerTest extends WebTestCase
 {
     private const ADMIN_EMAIL = 'admin@test.com';
@@ -40,21 +44,26 @@ final class MediaControllerTest extends WebTestCase
     }
 
     /**
-     * Teste, pour un administrateur, que la page des médias affiche uniquement les médias de l'utilisateur courant pour un invité.
+     * Teste, pour un administrateur, que la page des médias affiche uniquement
+     * les médias de l'utilisateur courant pour un invité.
      */
     public function testIndexFiltersByUserIdForAdminAndThrows404IfUserNotFound(): void
     {
+        // Crée un client HTTP pour simuler les requêtes.
         $client = static::createClient();
         $admin = $this->findUserByEmail(self::ADMIN_EMAIL);
         self::assertNotNull($admin);
 
+        // Récupère le premier invité enregistré.
         $guest = $this->findFirstGuest();
         self::assertNotNull($guest);
 
+        // Connecte l'utilisateur administrateur au client.
         $client->loginUser($admin);
         $client->request('GET', '/admin/media?userId='.$guest->getId());
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
 
+        // Récupère un utilisateur non existant pour tester le code de réponse 404.
         $client->request('GET', '/admin/media?userId=999999');
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
@@ -64,16 +73,25 @@ final class MediaControllerTest extends WebTestCase
      */
     public function testIndexRestrictsGuestToOwnMediasAndIgnoresForeignUserId(): void
     {
+        // Crée un client HTTP pour simuler les requêtes.
         $client = static::createClient();
+
+        // Récupère les invités enregistrés.
         $guests = $this->findGuests();
         self::assertGreaterThanOrEqual(2, \count($guests));
 
+        // Sélectionne le premier invité.
         $guest = $guests[0];
+        // Sélectionne le deuxième invité.
         $otherGuest = $guests[1];
 
+        // Connecte l'utilisateur invité au client.
         $client->loginUser($guest);
+
+        // Tente d'accéder à la page des médias en utilisant l'ID d'un autre invité.
         $client->request('GET', '/admin/media?userId='.$otherGuest->getId());
 
+        // Vérifie que la réponse est OK et que l'utilisateur invité ne peut voir que ses propres médias.
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
     }
 
@@ -169,18 +187,22 @@ final class MediaControllerTest extends WebTestCase
      */
     public function testDeleteMediaRejectsInvalidCsrfToken(): void
     {
+        // Crée un client HTTP pour simuler les requêtes
         $client = static::createClient();
         $admin = $this->findUserByEmail(self::ADMIN_EMAIL);
         self::assertNotNull($admin);
 
+        // Récupère le premier média existant pour tester la suppression
         $media = $this->findFirstMedia();
         self::assertNotNull($media);
 
+        // Connecte l'utilisateur administrateur au client
         $client->loginUser($admin);
         $client->request('POST', '/admin/media/delete/'.$media->getId(), [
             '_token' => 'jeton_csrf_invalide',
         ]);
 
+        // Vérifie que la réponse est un code 403 (interdit)
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 
@@ -189,10 +211,12 @@ final class MediaControllerTest extends WebTestCase
      */
     public function testDeleteMediaRemovesEntityWithValidCsrfToken(): void
     {
+        // Crée un client HTTP pour simuler les requêtes
         $client = static::createClient();
         $guest = $this->findFirstGuest();
         self::assertNotNull($guest);
 
+        // Connecte l'utilisateur invité au client
         $client->loginUser($guest);
 
         // Crée d'abord un média dédié pour ne pas supprimer un média de fixture utile aux autres tests

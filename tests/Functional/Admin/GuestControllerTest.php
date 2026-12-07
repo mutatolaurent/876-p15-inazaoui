@@ -8,6 +8,12 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Test fonctionnel pour le contrôleur de gestion des invités.
+ *
+ * Cette classe teste les fonctionnalités d'administration des invités,
+ * y compris l'accès, la création, la modification, la révocation et la suppression.
+ */
 final class GuestControllerTest extends WebTestCase
 {
     private const ADMIN_EMAIL = 'admin@test.com';
@@ -67,13 +73,20 @@ final class GuestControllerTest extends WebTestCase
      */
     public function testAddGuestCreatesUserAndRedirectsWithFlash(): void
     {
+        // Crée un client HTTP pour simuler les requêtes.
         $client = static::createClient();
+
+        // Authentifie un administrateur pour le test.
         $this->loginAsAdmin($client);
 
+        // Ouvre la page de création d’un nouvel invité.
         $crawler = $client->request('GET', '/admin/guest/add');
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
 
+        // Génère une adresse e-mail unique pour l’invité afin d’éviter les conflits en base de données.
         $email = \sprintf('invite.test.%s@exemple.fr', bin2hex(random_bytes(4)));
+
+        // Remplit le formulaire avec les informations de l’invité et soumet la requête.
         $form = $crawler->selectButton('Ajouter')->form([
             'guest[name]' => 'Invité Test',
             'guest[email]' => $email,
@@ -83,13 +96,16 @@ final class GuestControllerTest extends WebTestCase
         ]);
         $client->submit($form);
 
+        // Vérifie que la réponse est une redirection vers la liste des invités.
         self::assertResponseRedirects('/admin/guest');
         $client->followRedirect();
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
 
+        // Récupère l'EntityManager pour vérifier que l'invité a été créé dans la base de données.
         $em = $this->getEntityManager();
         $created = $em->getRepository(User::class)->findOneBy(['email' => $email]);
 
+        // Vérifie que l'invité a été créé.
         self::assertNotNull($created);
         self::assertSame('Invité Test', $created->getName());
     }
@@ -102,15 +118,21 @@ final class GuestControllerTest extends WebTestCase
      */
     public function testEditGuestUpdatesUserAndRedirectsWithFlash(): void
     {
+        // Crée un client HTTP pour simuler les requêtes.
         $client = static::createClient();
+
+        // Authentifie un administrateur pour le test.
         $this->loginAsAdmin($client);
 
+        // Récupère le dernier invité enregistré.
         $guest = $this->findLastGuest();
         self::assertNotNull($guest);
 
+        // Ouvre le formulaire de modification de l’invité.
         $crawler = $client->request('GET', '/admin/guest/'.$guest->getId().'/edit');
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
 
+        // Remplit le formulaire avec un nouveau nom et soumet la requête.
         $form = $crawler->selectButton('Enregistrer')->form([
             'guest[name]' => 'Nom Modifié',
             'guest[email]' => $guest->getEmail(),
@@ -118,10 +140,12 @@ final class GuestControllerTest extends WebTestCase
         ]);
         $client->submit($form);
 
+        // Vérifie la redirection vers la liste des invités.
         self::assertResponseRedirects('/admin/guest');
         $client->followRedirect();
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
 
+        // Récupère l'EntityManager pour vérifier que l'invité a été mis à jour.
         $em = $this->getEntityManager();
         $em->clear();
         $updated = $em->getRepository(User::class)->find($guest->getId());
