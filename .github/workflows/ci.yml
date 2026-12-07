@@ -1,47 +1,60 @@
 name: CI - Symfony Integration Tests
 
-# This workflow runs integration tests for a Symfony project using PHPUnit and PHPStan.
+# Déclencheurs du workflow : s'exécute à chaque push sur main
+# et sur toute Pull Request ciblant la branche main.
 on:
     push:
         branches:
             - main
 
-    # This workflow runs on pull requests to the main branch.
     pull_request:
         branches:
             - main
 
 jobs:
+    # Job principal d'intégration continue, de qualité de code et de tests.
     integration-tests:
+        # Machine virtuelle GitHub hébergeant l'exécution (Linux Ubuntu récent).
         runs-on: ubuntu-latest
 
+        # Stratégie de matrice : arrête immédiatement le job si une variante échoue,
+        # ici ciblée uniquement sur PHP 8.2.
         strategy:
             fail-fast: true
             matrix:
                 php-version: ["8.2"]
 
+        # Variables d'environnement partagées par toutes les étapes du job :
+        # force l'environnement Symfony en "test" et pointe vers la base MySQL dédiée.
         env:
             APP_ENV: test
             DATABASE_URL: "mysql://root:root@127.0.0.1:3306/projet15v1_test?serverVersion=8.0.44&charset=utf8mb4"
 
+        # Services annexes démarrés automatiquement par GitHub Actions avant les steps.
         services:
+            # Conteneur MySQL 8.0.44 utilisé comme base de données de test.
             mysql:
                 image: mysql:8.0.44
                 env:
                     MYSQL_ROOT_PASSWORD: root
                     MYSQL_DATABASE: projet15v1_test
+                # Expose le port 3306 du conteneur sur le port 3306 du runner (127.0.0.1:3306).
                 ports:
                     - 3306:3306
+                # Vérifie périodiquement que MySQL accepte les connexions avant de lancer les commandes.
                 options: >-
                     --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -proot"
                     --health-interval=10s
                     --health-timeout=5s
                     --health-retries=5
 
+        # Suite séquentielle d'étapes exécutées sur le runner.
         steps:
+            # Récupère le code source du dépôt à la révision déclenchant le workflow.
             - name: Checkout repository
               uses: actions/checkout@v4
 
+            # Installe la version PHP demandée (8.2), les extensions requises et désactive la couverture.
             - name: Setup PHP
               uses: shivammathur/setup-php@v2
               with:
@@ -49,9 +62,12 @@ jobs:
                   extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, zip
                   coverage: none
 
+            # Installe les dépendances PHP du projet définies dans composer.json / composer.lock.
             - name: Install Composer dependencies
               run: composer install --no-interaction --prefer-dist --no-progress
 
+            # Prépare l'environnement Symfony de test et initialise la base de données :
+            # vide le cache test, crée la base si absente, joue les migrations et charge les fixtures.
             - name: Prepare Symfony test environment and database
               run: |
                   php bin/console cache:clear --env=test
@@ -59,16 +75,22 @@ jobs:
                   php bin/console doctrine:migrations:migrate --no-interaction --env=test
                   php bin/console doctrine:fixtures:load --no-interaction --env=test
 
+            # Installe les dépendances de PHP CS Fixer depuis son dossier dédié tools/php-cs-fixer.
             - name: Install PHP CS Fixer dependencies
               run: composer install --working-dir=tools/php-cs-fixer --no-interaction --prefer-dist --no-progress
 
+            # Vérifie le respect des règles de style de code sans modifier les fichiers (--dry-run),
+            # en affichant le détail des écarts (--diff) et en autorisant les règles risquées.
             - name: Check code style with PHP CS Fixer
               run: php tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --dry-run --diff --allow-risky=yes
 
+            # Génère le cache dev (requis pour le conteneur XML référencé dans phpstan.dist.neon)
+            # puis lance l'analyse statique du code avec PHPStan.
             - name: Warmup dev cache and run PHPStan
               run: |
                   php bin/console cache:warmup --env=dev
                   vendor/bin/phpstan analyse -c phpstan.dist.neon
 
+            # Exécute la suite de tests unitaires et fonctionnels PHPUnit contre la base de test.
             - name: Run PHPUnit unit and functional tests
               run: vendor/bin/phpunit
