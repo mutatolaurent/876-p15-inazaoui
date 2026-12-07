@@ -63,7 +63,7 @@ jobs:
               run: composer install --working-dir=tools/php-cs-fixer --no-interaction --prefer-dist --no-progress
 
             - name: Check code style with PHP CS Fixer
-              run: tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --dry-run --diff --allow-risky=yes
+              run: php tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --dry-run --diff --allow-risky=yes
 
             - name: Warmup dev cache and run PHPStan
               run: |
