@@ -8,6 +8,10 @@ use App\Entity\User;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
+/**
+ * Classe de test unitaire pour l'entité Media.
+ * Cette classe teste les fonctionnalités de base de l'entité Media, telles que les relations avec User et Album, ainsi que les getters et setters.
+ */
 final class MediaTest extends TestCase
 {
     /**

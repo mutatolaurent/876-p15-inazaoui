@@ -66,6 +66,13 @@ jobs:
             - name: Install Composer dependencies
               run: composer install --no-interaction --prefer-dist --no-progress
 
+            # Valide la syntaxe des fichiers YAML, des templates Twig et du conteneur Symfony.
+            - name: Lint Symfony configuration, Twig templates, and container
+              run: |
+                  php bin/console lint:yaml config/
+                  php bin/console lint:twig templates/
+                  php bin/console lint:container
+
             # Prépare l'environnement Symfony de test et initialise la base de données :
             # vide le cache test, crée la base si absente, joue les migrations et charge les fixtures.
             - name: Prepare Symfony test environment and database

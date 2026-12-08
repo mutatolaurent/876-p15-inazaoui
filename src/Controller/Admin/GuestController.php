@@ -14,6 +14,10 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * Contrôleur pour la gestion des invités dans l'administration.
+ * Ce contrôleur fournit des actions pour afficher, ajouter, modifier, révoquer et supprimer des invités.
+ */
 #[IsGranted('ROLE_ADMIN')]
 final class GuestController extends AbstractController
 {
@@ -164,6 +168,15 @@ final class GuestController extends AbstractController
         ]);
     }
 
+    /**
+     * Bascule l'état de révocation d'un invité (révoqué ou non révoqué).
+     * Cette action est sécurisée par un jeton CSRF pour éviter les attaques de type CSRF.
+     *
+     * @param int     $id      L'identifiant de l'invité dont l'état de révocation doit être basculé
+     * @param Request $request La requête HTTP contenant les données du formulaire
+     *
+     * @return Response La réponse HTTP redirigeant vers la liste des invités après la modification de l'état de révocation
+     */
     #[Route('/admin/guest/{id}/toggle-revoke', name: 'admin_guest_toggle_revoke', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function toggleRevoke(int $id, Request $request): Response
     {
@@ -175,11 +188,7 @@ final class GuestController extends AbstractController
             throw $this->createNotFoundException('Invité introuvable.');
         }
 
-        // Vérifie la validité du jeton CSRF pour sécuriser l'action de révocation
-        // if (!$this->isCsrfTokenValid('toggle-revoke-guest-'.$guest->getId(), $request->request->getString('_token'))) {
-        //     throw $this->createAccessDeniedException('Jeton CSRF invalide.');
-        // }
-
+        // Vérifie la validité du jeton CSRF pour sécuriser l'action de basculement de l'état de révocation
         $token = $request->request->get('_token');
         $csrfToken = \is_string($token) ? $token : '';
 
@@ -230,10 +239,6 @@ final class GuestController extends AbstractController
         }
 
         // Vérifie la validité du jeton CSRF pour sécuriser l'action de suppression
-        // if (!$this->isCsrfTokenValid('delete-guest-'.$guest->getId(), $request->request->getString('_token'))) {
-        //     throw $this->createAccessDeniedException('Jeton CSRF invalide.');
-        // }
-
         $token = $request->request->get('_token');
         $csrfToken = \is_string($token) ? $token : '';
 

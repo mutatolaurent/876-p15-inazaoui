@@ -18,6 +18,11 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class MediaRepository extends ServiceEntityRepository
 {
+    /**
+     * Constructeur du repository MediaRepository.
+     *
+     * @param ManagerRegistry $registry Le registre de gestion des entités
+     */
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Media::class);
@@ -25,6 +30,8 @@ class MediaRepository extends ServiceEntityRepository
 
     /**
      * Retourne les médias associés à un utilisateur.
+     *
+     * @param User $user L'utilisateur pour lequel récupérer les médias
      *
      * @return list<Media>
      */
@@ -40,6 +47,8 @@ class MediaRepository extends ServiceEntityRepository
 
     /**
      * Retourne les médias associés à un album.
+     *
+     * @param Album $album L'album pour lequel récupérer les médias
      *
      * @return list<Media>
      */

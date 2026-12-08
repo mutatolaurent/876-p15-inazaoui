@@ -6,6 +6,10 @@ use App\Repository\MediaRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
+/**
+ * Entité représentant un média.
+ * Cette entité est utilisée pour stocker les informations relatives aux médias dans la base de données.
+ */
 #[ORM\Entity(repositoryClass: MediaRepository::class)]
 class Media
 {

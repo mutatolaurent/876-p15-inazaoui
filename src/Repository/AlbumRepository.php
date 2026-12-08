@@ -16,6 +16,11 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class AlbumRepository extends ServiceEntityRepository
 {
+    /**
+     * Constructeur du repository AlbumRepository.
+     *
+     * @param ManagerRegistry $registry Le registre de gestion des entités
+     */
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Album::class);

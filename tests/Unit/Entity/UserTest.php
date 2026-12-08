@@ -8,6 +8,10 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Classe de test unitaire pour l'entité User.
+ * Cette classe teste les fonctionnalités de base de l'entité User, telles que les rôles, les relations avec Media, et les getters et setters.
+ */
 final class UserTest extends TestCase
 {
     /**
@@ -91,6 +95,7 @@ final class UserTest extends TestCase
     {
         $user = new User();
 
+        // Vérifie que la collection de médias est initialisée et vide par défaut
         $this->assertInstanceOf(Collection::class, $user->getMedias());
         $this->assertTrue($user->getMedias()->isEmpty());
         $this->assertCount(0, $user->getMedias());
@@ -101,22 +106,27 @@ final class UserTest extends TestCase
      */
     public function testSetMediasReplacesCollection(): void
     {
+        // Crée un utilisateur et deux médias pour tester la relation
         $user = new User();
         $media1 = new Media();
         $media2 = new Media();
 
+        // Crée une collection de médias et l'associe à l'utilisateur
         /** @var Collection<int, Media> $medias */
         $medias = new ArrayCollection([$media1, $media2]);
         $user->setMedias($medias);
 
+        // Vérifie que la collection de médias contient les deux médias ajoutés
         $this->assertCount(2, $user->getMedias());
         $this->assertTrue($user->getMedias()->contains($media1));
         $this->assertTrue($user->getMedias()->contains($media2));
 
+        // Crée un nouveau média pour remplacer la collection existante
         /** @var Collection<int, Media> $replacement */
         $replacement = new ArrayCollection([$media2]);
         $user->setMedias($replacement);
 
+        // Vérifie que la collection de médias contient uniquement le média remplacé
         $this->assertCount(1, $user->getMedias());
         $this->assertFalse($user->getMedias()->contains($media1));
         $this->assertTrue($user->getMedias()->contains($media2));
@@ -127,14 +137,19 @@ final class UserTest extends TestCase
      */
     public function testTwoUsersDoNotShareMediasCollection(): void
     {
+        // Crée deux instances de User
         $userA = new User();
         $userB = new User();
 
+        // Crée une collection de médias pour le premier utilisateur
         /** @var Collection<int, Media> $medias */
         $medias = new ArrayCollection([new Media()]);
         $userA->setMedias($medias);
 
+        // Vérifie que le premier utilisateur a la collection de médias
         $this->assertCount(1, $userA->getMedias());
+
+        // Vérifie que le deuxième utilisateur n'a pas de médias
         $this->assertTrue($userB->getMedias()->isEmpty());
     }
 
@@ -145,15 +160,19 @@ final class UserTest extends TestCase
     {
         $user = new User();
 
+        // Définit les valeurs pour name et description
         $user->setName('Laurent');
         $user->setDescription('Photographe invité');
 
+        // Vérifie que les valeurs sont correctement définies et récupérées
         self::assertSame('Laurent', $user->getName());
         self::assertSame('Photographe invité', $user->getDescription());
 
+        // Définit les valeurs à null
         $user->setName(null);
         $user->setDescription(null);
 
+        // Vérifie que les valeurs sont correctement définies à null
         self::assertNull($user->getName());
         self::assertNull($user->getDescription());
     }
@@ -165,12 +184,17 @@ final class UserTest extends TestCase
     {
         $user = new User();
 
+        // Vérifie que l'utilisateur n'est pas révoqué par défaut
         self::assertFalse($user->isRevoked());
 
+        // Définit l'utilisateur comme révoqué
         $returned = $user->setIsRevoked(true);
+
+        // Vérifie que la méthode setIsRevoked() retourne l'instance de User
         self::assertSame($user, $returned);
         self::assertTrue($user->isRevoked());
 
+        // Définit l'utilisateur comme non révoqué
         $user->setIsRevoked(false);
         self::assertFalse($user->isRevoked());
     }

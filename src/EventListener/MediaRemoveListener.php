@@ -26,6 +26,7 @@ final readonly class MediaRemoveListener
      * @param LoggerInterface $logger     Le service Logger pour enregistrer les erreurs et les informations
      */
     public function __construct(
+        // Le répertoire public du projet est injecté via l'attribut Autowire pour permettre la suppression des fichiers médias.
         #[Autowire('%kernel.project_dir%/public')]
         private string $publicDir,
         private Filesystem $filesystem,
@@ -33,6 +34,12 @@ final readonly class MediaRemoveListener
     ) {
     }
 
+    /**
+     * Méthode appelée avant la suppression d'une entité Media.
+     * Elle supprime le fichier média correspondant du disque si celui-ci existe.
+     *
+     * @param Media $media L'entité Media qui est sur le point d'être supprimée
+     */
     public function preRemove(Media $media): void
     {
         // Récupère le chemin relatif du fichier média à partir de l'entité Media

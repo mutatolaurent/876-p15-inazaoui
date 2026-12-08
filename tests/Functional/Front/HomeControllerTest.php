@@ -9,6 +9,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Classe de test fonctionnel pour le contrôleur HomeController.
+ * Cette classe teste les fonctionnalités liées à la page d'accueil et aux pages des invités et du portfolio.
+ */
 final class HomeControllerTest extends WebTestCase
 {
     /**

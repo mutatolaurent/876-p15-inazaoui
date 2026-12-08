@@ -16,6 +16,9 @@ use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Constraints\NotNull;
 
 /**
+ * Classe représentant le formulaire pour l'entité Media.
+ * Cette classe est utilisée pour créer et gérer les formulaires liés aux médias.
+ *
  * @extends AbstractType<Media>
  */
 class MediaType extends AbstractType
@@ -32,8 +35,15 @@ class MediaType extends AbstractType
     ) {
     }
 
+    /**
+     * Construit le formulaire pour l'entité Media.
+     *
+     * @param FormBuilderInterface<Media|null> $builder L'objet FormBuilder pour construire le formulaire
+     * @param array<string, mixed>             $options Les options du formulaire
+     */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        // Prépare les formats de fichiers autorisés pour l'affichage dans le message d'erreur
         $formats = array_map(
             static fn (string $mime): string => strtoupper(substr((string) strrchr($mime, '/'), 1)),
             $this->mimeTypes
@@ -49,7 +59,7 @@ class MediaType extends AbstractType
                         mimeTypes: $this->mimeTypes,
                         mimeTypesMessage: 'Formats acceptés : '.implode(', ', $formats).'.',
                         maxSizeMessage: 'Le fichier est trop lourd ({{ size }} {{ suffix }}). Maximum : {{ limit }} {{ suffix }}.',
-                        detectCorrupted: true,
+                        detectCorrupted: true,  // Détecte les fichiers corrompus
                         corruptedMessage: 'Le fichier image est corrompu.',
                     ),
                 ],
@@ -62,6 +72,7 @@ class MediaType extends AbstractType
             ])
         ;
 
+        // Si l'utilisateur est un administrateur, ajoute les champs pour sélectionner l'utilisateur et l'album
         if ($options['is_admin']) {
             $builder
                 ->add('user', EntityType::class, [
@@ -80,6 +91,11 @@ class MediaType extends AbstractType
         }
     }
 
+    /**
+     * Configure les options par défaut pour le formulaire.
+     *
+     * @param OptionsResolver $resolver L'objet OptionsResolver pour configurer les options
+     */
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([

@@ -10,6 +10,10 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
+/**
+ * Classe représentant un utilisateur.
+ * Cette classe est utilisée pour gérer les informations des utilisateurs dans l'application.
+ */
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
 #[UniqueEntity(
@@ -146,7 +150,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    // Garde ces deux méthodes pour ne pas casser le code existant
+    // On garde ces deux méthodes pour ne pas casser le code existant
     public function isAdmin(): bool
     {
         return \in_array('ROLE_ADMIN', $this->roles, true);

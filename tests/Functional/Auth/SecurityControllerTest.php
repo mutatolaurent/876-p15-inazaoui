@@ -7,6 +7,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Classe de test fonctionnel pour le contrôleur de sécurité.
+ * Cette classe teste les fonctionnalités liées à l'authentification et à la sécurité de l'application.
+ */
 final class SecurityControllerTest extends WebTestCase
 {
     private const ADMIN_EMAIL = 'admin@test.com';
@@ -106,13 +110,16 @@ final class SecurityControllerTest extends WebTestCase
         ]);
         $client->submit($form);
 
+        // Vérifie que l'utilisateur est redirigé vers la page d'accueil après une connexion réussie
         self::assertTrue($client->getResponse()->isRedirect());
         $client->followRedirect();
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
 
+        // Vérifie que l'accès à la route /admin retourne un code HTTP 404 (Not Found) car cette route n'existe pas
         $client->request('GET', '/admin');
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
 
+        // Vérifie que l'accès à la route /admin/guest est autorisé et retourne un code HTTP 200
         $client->request('GET', '/admin/guest');
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
     }
@@ -124,8 +131,9 @@ final class SecurityControllerTest extends WebTestCase
     public function testLogoutLogsOutUserAndRedirectsToLogin(): void
     {
         $client = static::createClient();
-        $crawler = $client->request('GET', '/login');
 
+        // Effectue une requête GET vers la page de connexion et soumet le formulaire avec les identifiants du compte Admin
+        $crawler = $client->request('GET', '/login');
         $form = $crawler->selectButton('Connexion')->form([
             '_username' => self::ADMIN_EMAIL,
             '_password' => self::ADMIN_PASSWORD,
@@ -133,11 +141,13 @@ final class SecurityControllerTest extends WebTestCase
         $client->submit($form);
         $client->followRedirect();
 
+        // Vérifie que l'accès à la route /admin/logout redirige vers la page de connexion après la déconnexion
         $client->request('GET', '/logout');
         self::assertResponseRedirects('/');
         $client->followRedirect();
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
 
+        // Vérifie que l'accès à la route /admin/guest redirige vers la page de connexion après la déconnexion
         $client->request('GET', '/admin/guest');
         self::assertResponseRedirects('/login');
     }
@@ -152,6 +162,7 @@ final class SecurityControllerTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
 
+        // Crée le formulaire de connexion avec un jeton CSRF invalide
         $form = $crawler->selectButton('Connexion')->form([
             '_username' => self::ADMIN_EMAIL,
             '_password' => self::ADMIN_PASSWORD,
@@ -160,8 +171,10 @@ final class SecurityControllerTest extends WebTestCase
         // Remplace le jeton CSRF valide du formulaire par une valeur invalide
         $form['_csrf_token'] = 'mauvais_jeton_csrf';
 
+        // Soumet le formulaire avec le jeton CSRF invalide
         $client->submit($form);
 
+        // Vérifie que l'utilisateur est redirigé vers la page de connexion et que le message d'erreur est affiché
         self::assertResponseRedirects('/login');
         $client->followRedirect();
 
@@ -176,16 +189,20 @@ final class SecurityControllerTest extends WebTestCase
     public function testActiveGuestIsForbiddenFromAdminRoutes(): void
     {
         $client = static::createClient();
+
         $em = $this->getEntityManager();
 
+        // Récupère un invité actif (non révoqué) depuis la base de données
         /** @var list<User> $activeGuests */
         $activeGuests = $em->getRepository(User::class)->findGuests(1, 0, true);
         self::assertNotEmpty($activeGuests);
         $activeGuest = $activeGuests[0];
 
+        // Connecte l'invité actif au client
         $client->loginUser($activeGuest);
         $client->request('GET', '/admin/guest');
 
+        // Vérifie que l'accès à la route /admin/guest est interdit pour un invité actif (HTTP 403)
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 
