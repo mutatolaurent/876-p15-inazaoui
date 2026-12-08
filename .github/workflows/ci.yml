@@ -20,9 +20,9 @@ jobs:
         # Stratégie de matrice : arrête immédiatement le job si une variante échoue,
         # ici ciblée uniquement sur PHP 8.2.
         strategy:
-            fail-fast: true
+            fail-fast: false
             matrix:
-                php-version: ["8.2"]
+                php-version: ["8.2", "8.4"]
 
         # Variables d'environnement partagées par toutes les étapes du job :
         # force l'environnement Symfony en "test" et pointe vers la base MySQL dédiée.
