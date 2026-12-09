@@ -6,6 +6,7 @@ use App\Entity\Media;
 use App\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -202,6 +203,7 @@ final class UserTest extends TestCase
     /**
      * Teste les getters et setters pour la propriété password.
      */
+    #[IgnoreDeprecations]
     public function testPasswordGetterAndSetterAndEraseCredentials(): void
     {
         $user = new User();
