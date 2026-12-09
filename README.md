@@ -1,6 +1,6 @@
 # Ina Zaoui — Portfolio Photographe & Gestion des Invités
 
-![PHP](https://img.shields.io/badge/PHP-%3E%3D8.2-777BB4?logo=php&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-%3E%3D8.5-777BB4?logo=php&logoColor=white)
 ![Symfony](https://img.shields.io/badge/Symfony-7.4-000000?logo=symfony&logoColor=white)
 ![Doctrine ORM](https://img.shields.io/badge/Doctrine_ORM-3.2-FC6A31?logo=doctrine&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
@@ -45,7 +45,7 @@ Ce projet s'inscrit dans le cadre du projet 15 de la formation Openclassrooms : 
 
 ### Stack technique
 
-- **Backend** : PHP >= 8.2, Symfony 7.4 (`framework-bundle`, `security-bundle`, `form`, `validator`, `mailer`, `doctrine-messenger`, `monolog-bundle`)
+- **Backend** : PHP >= 8.5, Symfony 7.4 (`framework-bundle`, `security-bundle`, `form`, `validator`, `mailer`, `doctrine-messenger`, `monolog-bundle`)
 - **Base de données** : MySQL 8.0 (`utf8mb4`) avec Doctrine ORM 3.2, Doctrine DBAL 3 et Doctrine Migrations 3.3
 - **Frontend** : Twig 3, Symfony AssetMapper (`importmap.php`), Bootstrap 5.3 & Popper.js 2.11 (sans build Node.js)
 - **Qualité & Tests** : PHPUnit 11.5, PHPStan 2.3 (niveau 6 + extensions Symfony & Doctrine), PHP CS Fixer 3.95
@@ -56,7 +56,7 @@ Ce projet s'inscrit dans le cadre du projet 15 de la formation Openclassrooms : 
 
 Assurez-vous de disposer des outils suivants sur votre machine :
 
-- **PHP** : `>= 8.2`
+- **PHP** : `>= 8.5`
 - **Extensions PHP requises** : `ctype`, `iconv`, `mbstring`, `xml`, `intl`, `pdo_mysql`, `zip` (et `fileinfo` / `gd` pour la validation des images uploadées)
 - **SGBD** : MySQL `8.0` (ou compatible `serverVersion=8` avec encodage `utf8mb4`)
 - **Composer** : `2.x`
@@ -349,7 +349,7 @@ Le projet n'utilise ni Node.js ni Webpack : les dépendances frontend (`bootstra
 
 Le dépôt inclut un pipeline GitHub Actions défini dans `.github/workflows/ci.yml`, déclenché automatiquement à chaque `push` et `pull_request` ciblant la branche `main`.
 
-Le job `integration-tests` s'exécute sur `ubuntu-latest` avec **PHP 8.2** et un service **MySQL 8.0.44** :
+Le job `integration-tests` s'exécute sur `ubuntu-latest` avec **PHP 8.5** et un service **MySQL 8.0.44** :
 
 1. Installation des dépendances Composer (`composer install`).
 2. Préparation de la base de données de test (`cache:clear`, `doctrine:database:create`, `doctrine:migrations:migrate`, `doctrine:fixtures:load`).
