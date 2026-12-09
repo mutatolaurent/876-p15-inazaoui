@@ -18,7 +18,7 @@ jobs:
         runs-on: ubuntu-latest
 
         # Stratégie de matrice : arrête immédiatement le job si une variante échoue,
-        # ici ciblée uniquement sur PHP 8.2.
+        # ici ciblée uniquement sur PHP 8.5.
         strategy:
             fail-fast: false
             matrix:
