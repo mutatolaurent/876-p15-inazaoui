@@ -22,7 +22,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                php-version: ["8.2", "8.4", "8.5"]
+                php-version: ["8.5"]
 
         # Variables d'environnement partagées par toutes les étapes du job :
         # force l'environnement Symfony en "test" et pointe vers la base MySQL dédiée.

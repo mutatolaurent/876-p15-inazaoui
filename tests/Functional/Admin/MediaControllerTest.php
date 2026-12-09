@@ -349,7 +349,7 @@ final class MediaControllerTest extends WebTestCase
         $image = imagecreatetruecolor(16, 16);
         if (false !== $image) {
             imagepng($image, $path);
-            imagedestroy($image);
+            // imagedestroy($image); // Déprécié en php 8.5
         }
 
         return $path;

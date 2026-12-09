@@ -1,13 +1,12 @@
 <?php
 
-declare(strict_types=1);
-
 $finder = (new PhpCsFixer\Finder())
     ->in(__DIR__)
     ->exclude([
         'var',
         'vendor',
         'node_modules',
+        'tools',
     ])
 ;
 
@@ -21,6 +20,7 @@ return (new PhpCsFixer\Config())
         // 'yoda_style' => false,
         // 'concat_space' => ['spacing' => 'one'],
     ])
+    ->setLineEnding("\n")
     ->setFinder($finder)
     ->setCacheFile(__DIR__.'/var/.php-cs-fixer.cache')
 ;
