@@ -81,10 +81,11 @@ class GuestType extends AbstractType
             'help' => $options['is_edit'] ? 'Laissez vide pour conserver le mot de passe actuel.' : null,
             'first_options' => [
                 'label' => $options['is_edit'] ? 'Nouveau mot de passe' : 'Mot de passe',
-                'attr' => ['placeholder' => $options['is_edit'] ? '••••••••' : ''],
+                'attr' => ['autocomplete' => 'new-password'],
             ],
             'second_options' => [
                 'label' => $options['is_edit'] ? 'Confirmation du nouveau mot de passe' : 'Confirmation mot de passe',
+                'attr' => ['autocomplete' => 'new-password'],
             ],
             'constraints' => $passwordConstraints,
         ]);
