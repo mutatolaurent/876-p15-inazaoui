@@ -40,6 +40,7 @@ class AlbumType extends AbstractType
         // Définit la classe de données associée au formulaire comme étant l'entité Album
         $resolver->setDefaults([
             'data_class' => Album::class,
+            'translation_domain' => false,
         ]);
     }
 }

@@ -35,22 +35,22 @@ class GuestType extends AbstractType
     {
         $passwordConstraints = [
             new NotBlank(message: 'Veuillez saisir un mot de passe.', groups: ['password']),
-            new Length([
-                'min' => 8,
-                'minMessage' => 'Le mot de passe doit faire au moins {{ limit }} caractères.',
-                'max' => 4096,
-                'groups' => ['password'],
-            ]),
-            new Regex([
-                'pattern' => '/[A-Z]/',
-                'message' => 'Le mot de passe doit contenir au moins une lettre majuscule.',
-                'groups' => ['password'],
-            ]),
-            new Regex([
-                'pattern' => '/[0-9]/',
-                'message' => 'Le mot de passe doit contenir au moins un chiffre.',
-                'groups' => ['password'],
-            ]),
+            new Length(
+                min: 8,
+                max: 4096,
+                minMessage: 'Le mot de passe doit faire au moins {{ limit }} caractères.',
+                groups: ['password'],
+            ),
+            new Regex(
+                pattern: '/[A-Z]/',
+                message: 'Le mot de passe doit contenir au moins une lettre majuscule.',
+                groups: ['password'],
+            ),
+            new Regex(
+                pattern: '/[0-9]/',
+                message: 'Le mot de passe doit contenir au moins un chiffre.',
+                groups: ['password'],
+            ),
         ];
 
         $builder
@@ -102,6 +102,7 @@ class GuestType extends AbstractType
         $resolver->setDefaults([
             'data_class' => User::class,        // La classe de données associée au formulaire est User
             'is_edit' => false,             // Indique si le formulaire est utilisé pour l'édition (true) ou l'ajout (false) d'un invité
+            'translation_domain' => false,
             // Les groupes de validation sont déterminés dynamiquement en fonction de l'état du formulaire et du mot de passe saisi
             'validation_groups' => static function (FormInterface $form): array {
                 // Récupère la valeur du champ "password" du formulaire
