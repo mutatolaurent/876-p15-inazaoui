@@ -61,27 +61,6 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     /**
-     * Retrouve les invités (utilisateurs qui ne sont pas des administrateurs)
-     * avec pagination.
-     *
-     * @return list<User>
-     */
-    public function findGuests(?int $maxResult = null, int $firstResult = 0, bool $excludeRevoked = false): array
-    {
-        $queryBuilder = $this->createGuestsQueryBuilder($excludeRevoked)
-            ->orderBy('u.id', 'ASC')
-            ->setFirstResult($firstResult);
-
-        if (null !== $maxResult) {
-            $queryBuilder->setMaxResults($maxResult);
-        }
-
-        return $queryBuilder
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
      * Crée un QueryBuilder pour retrouver les invités (utilisateurs qui ne sont pas des administrateurs).
      *
      * @param bool $excludeRevoked Indique si les invités révoqués doivent être exclus
@@ -132,29 +111,19 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     public function findGuestSummaries(?int $maxResult = null, int $firstResult = 0, bool $excludeRevoked = false): array
     {
         // Crée un QueryBuilder pour retrouver les invités (utilisateurs qui ne sont pas des administrateurs)
-        $qb = $this->createQueryBuilder('u')
-
+        $qb = $this->createGuestsQueryBuilder($excludeRevoked)
             ->select(\sprintf(
-                'NEW %s(u.id, u.name, COUNT(m.id))',
+                'NEW %s(u.id, u.name, COUNT(m.id), u.email, u.isRevoked)',
                 GuestSummary::class
             ))
             ->leftJoin('u.medias', 'm')
-            ->andWhere('u.roles IS NULL OR u.roles NOT LIKE :role')
-            ->setParameter('role', '%"ROLE_ADMIN"%')
-            ->groupBy('u.id', 'u.name')
+            ->groupBy('u.id', 'u.name', 'u.email', 'u.isRevoked')
             ->orderBy('u.id', 'ASC')
             ->setFirstResult($firstResult);
 
         // Si un nombre maximum de résultats est spécifié, on l'applique au QueryBuilder
         if (null !== $maxResult) {
             $qb->setMaxResults($maxResult);
-        }
-
-        // Si les invités révoqués doivent être exclus, on ajoute une condition au QueryBuilder
-        if ($excludeRevoked) {
-            $qb
-                ->andWhere('u.isRevoked = :isRevoked')
-                ->setParameter('isRevoked', false);
         }
 
         // Exécute la requête et retourne les résultats sous forme de liste de GuestSummary

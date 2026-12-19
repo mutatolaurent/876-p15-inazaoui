@@ -35,9 +35,8 @@ final class HomeControllerTest extends WebTestCase
         $client = static::createClient();
         $em = $this->getEntityManager();
 
-        /** @var list<User> $activeGuests */
         // Récupère tous les invités actifs (non révoqués) depuis la base de données
-        $activeGuests = $em->getRepository(User::class)->findGuests(null, 0, true);
+        $activeGuests = $em->getRepository(User::class)->findGuestSummaries(null, 0, true);
 
         // Récupère un invité révoqué et un administrateur u'il n'est pas affiché sur la page des invités
         $revokedGuest = $em->getRepository(User::class)->findOneBy(['isRevoked' => true]);
@@ -79,8 +78,7 @@ final class HomeControllerTest extends WebTestCase
         $em = $this->getEntityManager();
 
         // Récupère un invité actif (non révoqué et non Administrateur) depuis la base de données
-        /** @var list<User> $activeGuests */
-        $activeGuests = $em->getRepository(User::class)->findGuests(1, 0, true);
+        $activeGuests = $em->getRepository(User::class)->findGuestSummaries(1, 0, true);
         self::assertNotEmpty($activeGuests);
         $activeGuest = $activeGuests[0];
 

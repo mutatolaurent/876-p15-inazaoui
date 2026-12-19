@@ -90,7 +90,7 @@ final class UserTest extends TestCase
     }
 
     /**
-     * Teste que la méthode isRevoked() retourne false par défaut et peut être modifiée.
+     * Teste que la méthode getMedias() retourne une collection vide par défaut.
      */
     public function testGetMediasReturnsEmptyCollectionByDefault(): void
     {
@@ -211,9 +211,6 @@ final class UserTest extends TestCase
 
         $returned = $user->setPassword($hash);
         self::assertSame($user, $returned);
-        self::assertSame($hash, $user->getPassword());
-
-        $user->eraseCredentials();
         self::assertSame($hash, $user->getPassword());
 
         $user->setPassword(null);

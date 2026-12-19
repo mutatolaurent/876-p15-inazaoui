@@ -193,10 +193,10 @@ final class SecurityControllerTest extends WebTestCase
         $em = $this->getEntityManager();
 
         // Récupère un invité actif (non révoqué) depuis la base de données
-        /** @var list<User> $activeGuests */
-        $activeGuests = $em->getRepository(User::class)->findGuests(1, 0, true);
-        self::assertNotEmpty($activeGuests);
-        $activeGuest = $activeGuests[0];
+        $activeGuestSummaries = $em->getRepository(User::class)->findGuestSummaries(1, 0, true);
+        self::assertNotEmpty($activeGuestSummaries);
+        $activeGuest = $em->getRepository(User::class)->find($activeGuestSummaries[0]->getId());
+        self::assertNotNull($activeGuest);
 
         // Connecte l'invité actif au client
         $client->loginUser($activeGuest);
