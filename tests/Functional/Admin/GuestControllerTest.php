@@ -446,14 +446,13 @@ final class GuestControllerTest extends WebTestCase
     private function findLastGuest(): ?User
     {
         $em = $this->getEntityManager();
-        /** @var list<User> $guests */
-        $guests = $em->getRepository(User::class)->findGuests(null, 0, false);
+        $summaries = $em->getRepository(User::class)->findGuestSummaries(null, 0, false);
 
-        if ([] === $guests) {
+        if ([] === $summaries) {
             return null;
         }
 
-        return $guests[array_key_last($guests)];
+        return $em->getRepository(User::class)->find($summaries[array_key_last($summaries)]->getId());
     }
 
     /**

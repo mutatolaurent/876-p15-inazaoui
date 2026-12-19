@@ -285,11 +285,14 @@ final class AlbumControllerTest extends WebTestCase
     {
         // Récupère l'EntityManager pour accéder à la base de données
         $em = $this->getEntityManager();
-        /** @var list<User> $guests */
-        $guests = $em->getRepository(User::class)->findGuests(1, 0, false);
+        $summaries = $em->getRepository(User::class)->findGuestSummaries(1, 0, false);
+
+        if ([] === $summaries) {
+            return null;
+        }
 
         // Retourne le premier invité trouvé ou null s'il n'y a pas d'invités
-        return $guests[0] ?? null;
+        return $em->getRepository(User::class)->find($summaries[0]->getId());
     }
 
     /**

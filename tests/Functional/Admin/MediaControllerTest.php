@@ -304,8 +304,16 @@ final class MediaControllerTest extends WebTestCase
     private function findGuests(): array
     {
         $em = $this->getEntityManager();
-        /** @var list<User> $guests */
-        $guests = $em->getRepository(User::class)->findGuests(null, 0, false);
+        $summaries = $em->getRepository(User::class)->findGuestSummaries(null, 0, false);
+        $userRepository = $em->getRepository(User::class);
+        $guests = [];
+
+        foreach ($summaries as $summary) {
+            $guest = $userRepository->find($summary->getId());
+            if ($guest instanceof User) {
+                $guests[] = $guest;
+            }
+        }
 
         return $guests;
     }

@@ -20,10 +20,10 @@
                     <td>{{ guest.name }}</td>
                     <td>{{ guest.email }}</td>
                     <td>
-                        <a href="{{ path('admin_media_index', {userId: guest.id}) }}" class="btn btn-secondary">Voir les médias</a>
+                        <a href="{{ path('admin_media_index', {userId: guest.id}) }}" class="btn btn-secondary">Voir les médias ({{ guest.mediasCount }})</a>
                     </td>
                     <td>
-                        <a href="{{ path('admin_guest_edit', {id: guest.id}) }}" class="btn btn-warning">Modifier</a>
+                        <a href="{{ path('admin_guest_edit', {id: guest.id}) }}" class="btn btn-warning">Modifier </a>
                         <form
                             method="post"
                             action="{{ path('admin_guest_toggle_revoke', { id: guest.id }) }}"

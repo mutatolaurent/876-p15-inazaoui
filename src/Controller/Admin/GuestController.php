@@ -60,8 +60,8 @@ final class GuestController extends AbstractController
         // Borne la page entre 1 et $totalPages
         $page = min(max(1, $page ?? 1), $totalPages);
 
-        // Récupère les invités correspondant aux critères et à la page actuelle
-        $guests = $this->userRepository->findGuests($limit, $limit * ($page - 1));
+        // Récupère les résumés des invités correspondant aux critères et à la page actuelle
+        $guests = $this->userRepository->findGuestSummaries($limit, $limit * ($page - 1));
 
         // Rendu de la vue avec les médias, le nombre total, la page actuelle et le nombre total de pages
         return $this->render('admin/guest/index.html.twig', [
